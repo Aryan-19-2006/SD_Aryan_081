@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Applicants — {{ job.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Applicants for "{{ job.title }}"</h3>
+        <p class="text-muted mb-0 small">{{ applicants|length }} applicant{{ applicants|length|pluralize }}</p>
+    </div>
+    <a href="{% url 'jobs:my_jobs' %}" class="btn btn-outline-secondary btn-sm">Back to My Jobs</a>
+</div>
+
+{% if applicants %}
+<div class="table-responsive">
+    <table class="table table-hover bg-white align-middle">
+        <thead>
+            <tr>
+                <th>Applicant</th>
+                <th>Skills</th>
+                <th>Applied On</th>
+                <th>Resume</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applicants %}
+            <tr>
+                <td>
+                    {{ app.applicant.get_full_name|default:app.applicant.email }}
+                    <div class="text-muted small">{{ app.applicant.email }}</div>
+                </td>
+                <td class="small text-muted">
+                    {{ app.applicant.jobseeker_profile.skills|default:"—"|truncatewords:8 }}
+                </td>
+                <td>{{ app.applied_at|date:"M d, Y" }}</td>
+                <td>
+                    {% if app.applicant.jobseeker_profile.resume %}
+                        <a href="{{ app.applicant.jobseeker_profile.resume.url }}" target="_blank">
+                            <i class="bi bi-file-earmark-text"></i> View
+                        </a>
+                    {% else %}
+                        <span class="text-muted small">Not uploaded</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="badge
+                        {% if app.status == 'SELECTED' %}bg-success
+                        {% elif app.status == 'REJECTED' %}bg-danger
+                        {% elif app.status == 'SHORTLISTED' %}bg-info
+                        {% else %}bg-secondary{% endif %}">
+                        {{ app.get_status_display }}
+                    </span>
+                </td>
+                <td>
+                    <form method="post" action="{% url 'applications:update_status' app.pk %}" class="d-flex gap-1 mb-1">
+                        {% csrf_token %}
+                        <select name="status" class="form-select form-select-sm">
+                            {% for value, label in app.Status.choices %}
+                                {% if value != 'WITHDRAWN' %}
+                                <option value="{{ value }}" {% if app.status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                    </form>
+                    <a href="{% url 'interviews:schedule' app.pk %}" class="btn btn-sm btn-outline-info w-100">
+                        <i class="bi bi-calendar-plus"></i>
+                        {% if app.interview %}Reschedule{% else %}Schedule{% endif %} Interview
+                    </a>
+                    <a href="{% url 'chat:room' app.pk %}" class="btn btn-sm btn-outline-secondary w-100 mt-1">
+                        <i class="bi bi-chat-dots"></i> Message
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card p-5 text-center text-muted">
+    <i class="bi bi-people fs-1 mb-3"></i>
+    <p class="mb-0">No applicants yet for this job.</p>
+</div>
+{% endif %}
+{% endblock %}

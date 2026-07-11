@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Recommended Jobs — careersync{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0"><i class="bi bi-stars"></i> Recommended For You</h3>
+        <p class="text-muted mb-0 small">Based on your skills, education, and application history.</p>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-arrow-repeat"></i> Refresh
+        </button>
+    </form>
+</div>
+
+{% if recommendations %}
+<div class="row g-3">
+    {% for rec in recommendations %}
+    <div class="col-12">
+        <a href="{% url 'jobs:job_detail' rec.job.pk %}" class="text-decoration-none text-dark">
+            <div class="card p-3">
+                <div class="d-flex justify-content-between flex-wrap">
+                    <div>
+                        <h5 class="mb-1">{{ rec.job.title }}</h5>
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-building"></i> {{ rec.job.company_name }}
+                            &middot; <i class="bi bi-geo-alt"></i> {{ rec.job.location }}
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge {% if rec.score >= 70 %}bg-success{% elif rec.score >= 40 %}bg-info{% else %}bg-secondary{% endif %} fs-6">
+                            {{ rec.score }}% match
+                        </span>
+                    </div>
+                </div>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar {% if rec.score >= 70 %}bg-success{% elif rec.score >= 40 %}bg-info{% else %}bg-secondary{% endif %}"
+                         style="width: {{ rec.score }}%;"></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card p-5 text-center text-muted">
+    <i class="bi bi-stars fs-1 mb-3"></i>
+    <p class="mb-2">No recommendations yet.</p>
+    <p class="small mb-3">
+        Add skills to your <a href="{% url 'accounts:profile' %}">profile</a> or
+        run the <a href="{% url 'resumeai:analysis' %}">Resume Analyzer</a> to get better matches.
+    </p>
+</div>
+{% endif %}
+{% endblock %}

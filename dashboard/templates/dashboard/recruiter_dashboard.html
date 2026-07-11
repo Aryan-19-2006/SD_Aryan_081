@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Dashboard — careersync{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Welcome back, {{ request.user.recruiter_profile.company_name|default:request.user.first_name }} 👋</h3>
+        <p class="text-muted mb-0">Here's how your hiring is going.</p>
+    </div>
+    <a href="{% url 'jobs:job_create' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg"></i> Post a Job
+    </a>
+</div>
+
+{% if request.user.recruiter_profile.verification_status != 'VERIFIED' %}
+<div class="alert
+    {% if request.user.recruiter_profile.verification_status == 'PENDING' %}alert-warning
+    {% else %}alert-danger{% endif %} mb-4">
+    <i class="bi bi-shield-exclamation"></i>
+    Your account is <strong>{{ request.user.recruiter_profile.get_verification_status_display }}</strong>.
+    {% if request.user.recruiter_profile.verification_status == 'PENDING' %}
+        You'll be able to post jobs once an admin verifies your account.
+    {% else %}
+        Job posting is disabled. Contact support if you believe this is a mistake.
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center h-100">
+            <div class="fs-3 fw-bold text-primary">{{ stats.total_jobs }}</div>
+            <div class="text-muted small">Total Jobs Posted</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center h-100">
+            <div class="fs-3 fw-bold text-success">{{ stats.active_jobs }}</div>
+            <div class="text-muted small">Active Jobs</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center h-100">
+            <div class="fs-3 fw-bold text-info">{{ stats.total_applicants }}</div>
+            <div class="text-muted small">Applicants</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center h-100">
+            <div class="fs-3 fw-bold text-warning">{{ stats.interviews_scheduled }}</div>
+            <div class="text-muted small">Interviews Scheduled</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Recent Job Postings</h5>
+                <a href="{% url 'jobs:my_jobs' %}" class="small">View all</a>
+            </div>
+            {% if recent_jobs %}
+                <ul class="list-group list-group-flush">
+                    {% for job in recent_jobs %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <a href="{% url 'jobs:job_detail' job.pk %}" class="text-decoration-none">{{ job.title }}</a>
+                            {% if job.is_live %}
+                                <span class="badge bg-success">Live</span>
+                            {% elif job.is_expired %}
+                                <span class="badge bg-secondary">Expired</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Closed</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-briefcase fs-2 d-block mb-2"></i>
+                    You haven't posted any jobs yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Recent Applicants</h5>
+            </div>
+            {% if recent_applicants %}
+                <ul class="list-group list-group-flush">
+                    {% for app in recent_applicants %}
+                        <li class="list-group-item px-0">
+                            <div class="d-flex justify-content-between">
+                                <span>{{ app.applicant.get_full_name|default:app.applicant.email }}</span>
+                                <span class="badge bg-secondary">{{ app.get_status_display }}</span>
+                            </div>
+                            <div class="text-muted small">
+                                Applied for
+                                <a href="{% url 'applications:job_applicants' app.job.pk %}">{{ app.job.title }}</a>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-people fs-2 d-block mb-2"></i>
+                    No applicants yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-light border small mt-4">
+    <i class="bi bi-info-circle"></i> Full charts (hiring trends, applicants per job) arrive in
+    <strong>Module 19: Analytics Dashboard</strong>.
+</div>
+{% endblock %}

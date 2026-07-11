@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}My Analytics — careersync{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="bi bi-bar-chart-line"></i> Hiring Analytics</h3>
+
+{% if has_jobs %}
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card p-4 h-100">
+            <h6 class="fw-bold mb-3">Applicants Per Job</h6>
+            <canvas id="applicantsChart"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-4 h-100">
+            <h6 class="fw-bold mb-3">Monthly Hiring (last 12 months)</h6>
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card p-4">
+            <h6 class="fw-bold mb-3">Job Performance (Applications vs. Selected)</h6>
+            <canvas id="performanceChart" height="100"></canvas>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card p-5 text-center text-muted">
+    <i class="bi bi-bar-chart fs-1 mb-3"></i>
+    <p class="mb-0">Post a job to start seeing analytics here.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% if has_jobs %}
+<script>
+new Chart(document.getElementById('applicantsChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ job_labels|safe }},
+        datasets: [{
+            label: 'Applicants',
+            data: {{ job_data|safe }},
+            backgroundColor: '#2455e6',
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+});
+
+new Chart(document.getElementById('monthlyChart'), {
+    type: 'line',
+    data: {
+        labels: {{ monthly_labels|safe }},
+        datasets: [{
+            label: 'Candidates Hired',
+            data: {{ monthly_data|safe }},
+            borderColor: '#198754',
+            backgroundColor: 'rgba(25, 135, 84, 0.1)',
+            fill: true,
+            tension: 0.3,
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+});
+
+new Chart(document.getElementById('performanceChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ perf_labels|safe }},
+        datasets: [
+            { label: 'Applications', data: {{ perf_applied|safe }}, backgroundColor: '#0dcaf0' },
+            { label: 'Selected', data: {{ perf_selected|safe }}, backgroundColor: '#198754' },
+        ]
+    },
+    options: {
+        responsive: true,
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

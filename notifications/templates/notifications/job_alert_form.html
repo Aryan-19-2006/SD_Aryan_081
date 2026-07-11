@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}New Job Alert — careersync{% endblock %}
+{% block content %}
+<div class="card auth-card p-4">
+    <h4 class="fw-bold mb-1">Create Job Alert</h4>
+    <p class="text-muted mb-4">Set at least one criterion — leave others blank to keep it broad.</p>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">Keyword</label>
+            {{ form.keyword }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Category</label>
+            {{ form.category }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Location</label>
+            {{ form.location }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Job Type</label>
+            {{ form.job_type }}
+        </div>
+        {% if form.non_field_errors %}
+            <div class="text-danger small mb-3">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Create Alert</button>
+            <a href="{% url 'notifications:job_alerts' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

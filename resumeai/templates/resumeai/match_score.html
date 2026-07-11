@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Resume Match — {{ job.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0"><i class="bi bi-graph-up"></i> Resume Match</h3>
+    <a href="{% url 'jobs:job_detail' job.pk %}" class="btn btn-outline-secondary btn-sm">Back to Job</a>
+</div>
+
+<div class="card p-4 mb-3">
+    <h5 class="mb-1">{{ job.title }}</h5>
+    <p class="text-muted mb-3">
+        <i class="bi bi-building"></i> {{ job.company_name }} &middot; <i class="bi bi-geo-alt"></i> {{ job.location }}
+    </p>
+
+    {% if result.percentage is not None %}
+        <div class="text-center my-4">
+            <div class="display-3 fw-bold {% if result.percentage >= 70 %}text-success{% elif result.percentage >= 40 %}text-info{% else %}text-danger{% endif %}">
+                {{ result.percentage }}%
+            </div>
+            <p class="text-muted mb-0">Resume Match Score</p>
+        </div>
+        <div class="progress mb-4" style="height: 10px;">
+            <div class="progress-bar {% if result.percentage >= 70 %}bg-success{% elif result.percentage >= 40 %}bg-info{% else %}bg-danger{% endif %}"
+                 style="width: {{ result.percentage }}%;"></div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <h6 class="fw-bold text-success"><i class="bi bi-check-circle"></i> Skills You Have</h6>
+                {% if result.matched_skills %}
+                    {% for skill in result.matched_skills %}
+                        <span class="badge bg-success-subtle text-success me-1 mb-1">{{ skill }}</span>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted small mb-0">None matched.</p>
+                {% endif %}
+            </div>
+            <div class="col-md-6">
+                <h6 class="fw-bold text-danger"><i class="bi bi-x-circle"></i> Skills to Learn</h6>
+                {% if result.missing_skills %}
+                    {% for skill in result.missing_skills %}
+                        <span class="badge bg-danger-subtle text-danger me-1 mb-1">{{ skill }}</span>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted small mb-0">You've got them all!</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="alert alert-light border small mt-4 mb-0">
+            <i class="bi bi-info-circle"></i> Add missing skills to your
+            <a href="{% url 'accounts:profile' %}">profile</a> as you learn them, or
+            re-run the <a href="{% url 'resumeai:analysis' %}">Resume Analyzer</a> after updating your resume.
+        </div>
+    {% else %}
+        <div class="text-center text-muted py-4">
+            <i class="bi bi-question-circle fs-1 mb-3 d-block"></i>
+            <p class="mb-0">This job posting doesn't mention enough recognizable skills to compute a match score.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

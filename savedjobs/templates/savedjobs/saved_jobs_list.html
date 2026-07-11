@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Saved Jobs — careersync{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="bi bi-bookmark-star"></i> Saved Jobs</h3>
+
+{% if saved %}
+<div class="row g-3">
+    {% for item in saved %}
+    <div class="col-12">
+        <div class="card p-3">
+            <div class="d-flex justify-content-between flex-wrap">
+                <a href="{% url 'jobs:job_detail' item.job.pk %}" class="text-decoration-none text-dark flex-grow-1">
+                    <h5 class="mb-1">{{ item.job.title }}</h5>
+                    <div class="text-muted small mb-2">
+                        <i class="bi bi-building"></i> {{ item.job.company_name }}
+                        &middot; <i class="bi bi-geo-alt"></i> {{ item.job.location }}
+                    </div>
+                    <span class="text-success fw-semibold small">{{ item.job.salary_display }}</span>
+                </a>
+                <div class="d-flex flex-column align-items-end gap-2">
+                    {% if not item.job.is_live %}
+                        <span class="badge bg-secondary align-self-end">
+                            {% if item.job.is_expired %}Expired{% else %}Closed{% endif %}
+                        </span>
+                    {% endif %}
+                    <form method="post" action="{% url 'savedjobs:toggle' item.job.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'savedjobs:list' %}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-bookmark-x"></i> Remove
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card p-5 text-center text-muted">
+    <i class="bi bi-bookmark fs-1 mb-3"></i>
+    <p class="mb-2">You haven't saved any jobs yet.</p>
+    <a href="{% url 'jobs:job_list' %}" class="btn btn-primary btn-sm">Browse Jobs</a>
+</div>
+{% endif %}
+{% endblock %}

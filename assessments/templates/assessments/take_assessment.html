@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ assessment.title }} — careersync{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">{{ assessment.title }}</h3>
+    <span class="badge bg-primary-subtle text-primary">{{ assessment.get_category_display }}</span>
+</div>
+<p class="text-muted mb-4">
+    <i class="bi bi-clock"></i> {{ assessment.duration_minutes }} min &middot;
+    <i class="bi bi-question-circle"></i> {{ questions|length }} questions
+</p>
+
+<form method="post">
+    {% csrf_token %}
+    {% for question in questions %}
+    <div class="card p-3 mb-3">
+        <h6 class="fw-bold mb-3">{{ forloop.counter }}. {{ question.text }}</h6>
+        {% for value, label in question.options %}
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="question_{{ question.id }}"
+                   id="q{{ question.id }}_{{ value }}" value="{{ value }}" required>
+            <label class="form-check-label" for="q{{ question.id }}_{{ value }}">{{ label }}</label>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Submit Test</button>
+</form>
+{% endblock %}

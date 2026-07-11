@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ recruiter.recruiter_profile.company_name }} Reviews — careersync{% endblock %}
+{% block content %}
+<div class="card p-4 mb-4">
+    <div class="d-flex justify-content-between flex-wrap align-items-start">
+        <div>
+            <h3 class="fw-bold mb-1">{{ recruiter.recruiter_profile.company_name }}</h3>
+            <p class="text-muted mb-0">{{ recruiter.recruiter_profile.company_description|truncatewords:30 }}</p>
+        </div>
+        <div class="text-end">
+            {% if summary.avg_rating %}
+                <div class="fs-3 fw-bold text-warning">
+                    <i class="bi bi-star-fill"></i> {{ summary.avg_rating|floatformat:1 }}
+                </div>
+                <div class="text-muted small">{{ summary.total }} review{{ summary.total|pluralize }}</div>
+            {% else %}
+                <div class="text-muted small">No reviews yet</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated and user.is_job_seeker %}
+<div class="card p-4 mb-4">
+    {% if my_review %}
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h6 class="fw-bold mb-1">Your Review</h6>
+                <div class="text-warning mb-1">
+                    {% for filled in my_review.stars_range %}
+                        <i class="bi {% if filled %}bi-star-fill{% else %}bi-star{% endif %}"></i>
+                    {% endfor %}
+                </div>
+                <p class="mb-0 small">{{ my_review.review_text|default:"—" }}</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'reviews:review_edit' recruiter.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                <a href="{% url 'reviews:review_delete' my_review.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            </div>
+        </div>
+    {% else %}
+        <a href="{% url 'reviews:review_edit' recruiter.pk %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-star"></i> Write a Review
+        </a>
+    {% endif %}
+</div>
+{% endif %}
+
+<h5 class="fw-bold mb-3">All Reviews</h5>
+{% if reviews %}
+    <div class="row g-3">
+        {% for review in reviews %}
+        <div class="col-12">
+            <div class="card p-3">
+                <div class="d-flex justify-content-between">
+                    <strong>{{ review.reviewer.get_full_name|default:"Anonymous" }}</strong>
+                    <span class="text-muted small">{{ review.created_at|date:"M d, Y" }}</span>
+                </div>
+                <div class="text-warning mb-1">
+                    {% for filled in review.stars_range %}
+                        <i class="bi {% if filled %}bi-star-fill{% else %}bi-star{% endif %}"></i>
+                    {% endfor %}
+                </div>
+                <p class="mb-0 small">{{ review.review_text|default:"No written comments." }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card p-5 text-center text-muted">
+        <i class="bi bi-chat-square-text fs-1 mb-3"></i>
+        <p class="mb-0">No reviews yet. Be the first to share your experience.</p>
+    </div>
+{% endif %}
+{% endblock %}

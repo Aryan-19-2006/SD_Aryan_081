@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Confirm Action — careersync{% endblock %}
+{% block content %}
+<div class="card p-4" style="max-width: 480px; margin: 0 auto;">
+    <h4 class="fw-bold mb-1">
+        {{ action|title }} — {{ recruiter.recruiter_profile.company_name|default:recruiter.email }}?
+    </h4>
+    <p class="text-muted mb-4">This updates their account status and notifies them.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">Notes (optional, included in their notification)</label>
+            <textarea name="notes" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Confirm {{ action|title }}</button>
+            <a href="{% url 'verification:list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

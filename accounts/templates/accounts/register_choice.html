@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Join careersync{% endblock %}
+{% block content %}
+<div class="text-center mb-5">
+    <h1 class="fw-bold">Join careersync</h1>
+    <p class="text-muted">Choose how you want to use the platform</p>
+</div>
+<div class="row justify-content-center g-4">
+    <div class="col-md-5">
+        <a href="{% url 'accounts:register_jobseeker' %}" class="text-decoration-none text-dark">
+            <div class="card role-choice-card h-100 p-4 text-center">
+                <i class="bi bi-person-workspace display-4 text-primary mb-3"></i>
+                <h4>I'm a Job Seeker</h4>
+                <p class="text-muted mb-0">Find jobs, track applications, and build your career.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-5">
+        <a href="{% url 'accounts:register_recruiter' %}" class="text-decoration-none text-dark">
+            <div class="card role-choice-card h-100 p-4 text-center">
+                <i class="bi bi-briefcase display-4 text-primary mb-3"></i>
+                <h4>I'm a Recruiter</h4>
+                <p class="text-muted mb-0">Post jobs, find candidates, and manage hiring.</p>
+            </div>
+        </a>
+    </div>
+</div>
+<p class="text-center mt-4 text-muted">
+    Already have an account? <a href="{% url 'accounts:login' %}">Log in</a>
+</p>
+{% endblock %}

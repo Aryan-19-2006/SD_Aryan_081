@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}My Applications — careersync{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">My Applications</h3>
+
+{% if not module_ready %}
+    <div class="card p-5 text-center text-muted">
+        <i class="bi bi-hourglass-split fs-1 mb-3"></i>
+        <p class="mb-0">
+            Application tracking activates once <strong>Module 5: Application Management</strong>
+            is wired in.
+        </p>
+    </div>
+{% elif applications %}
+    <div class="table-responsive">
+        <table class="table table-hover bg-white align-middle">
+            <thead>
+                <tr>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Applied On</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td><a href="{% url 'jobs:job_detail' app.job.pk %}">{{ app.job.title }}</a></td>
+                    <td>{{ app.job.company_name }}</td>
+                    <td>{{ app.applied_at|date:"M d, Y" }}</td>
+                    <td>
+                        <span class="badge
+                            {% if app.status == 'SELECTED' %}bg-success
+                            {% elif app.status == 'REJECTED' %}bg-danger
+                            {% elif app.status == 'SHORTLISTED' %}bg-info
+                            {% elif app.status == 'WITHDRAWN' %}bg-secondary
+                            {% else %}bg-primary{% endif %}">
+                            {{ app.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if not app.is_terminal %}
+                            <a href="{% url 'applications:withdraw' app.pk %}" class="btn btn-sm btn-outline-warning">
+                                Withdraw
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'chat:room' app.pk %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-chat-dots"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="card p-5 text-center text-muted">
+        <i class="bi bi-inbox fs-1 mb-3"></i>
+        <p class="mb-2">You haven't applied to any jobs yet.</p>
+        <a href="{% url 'jobs:job_list' %}" class="btn btn-primary btn-sm">Browse Jobs</a>
+    </div>
+{% endif %}
+{% endblock %}

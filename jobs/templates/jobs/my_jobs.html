@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}My Jobs — careersync{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">My Job Postings</h3>
+    <a href="{% url 'jobs:job_create' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg"></i> Post a Job
+    </a>
+</div>
+
+{% if jobs %}
+<div class="table-responsive">
+    <table class="table table-hover bg-white align-middle">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Closes</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in jobs %}
+            <tr>
+                <td><a href="{% url 'jobs:job_detail' job.pk %}">{{ job.title }}</a></td>
+                <td>{{ job.get_job_type_display }}</td>
+                <td>{{ job.location }}</td>
+                <td>
+                    {% if job.is_live %}
+                        <span class="badge bg-success">Live</span>
+                    {% elif job.is_expired %}
+                        <span class="badge bg-secondary">Expired</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Closed</span>
+                    {% endif %}
+                </td>
+                <td>{{ job.expiration_date|date:"M d, Y" }}</td>
+                <td class="text-end">
+                    <a href="{% url 'applications:job_applicants' job.pk %}" class="btn btn-sm btn-outline-info">Applicants</a>
+                    <a href="{% url 'jobs:job_update' job.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <a href="{% url 'jobs:job_delete' job.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card p-5 text-center text-muted">
+    <i class="bi bi-briefcase fs-1 mb-3"></i>
+    <p class="mb-3">You haven't posted any jobs yet.</p>
+    <a href="{% url 'jobs:job_create' %}" class="btn btn-primary">Post Your First Job</a>
+</div>
+{% endif %}
+{% endblock %}

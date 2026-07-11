@@ -1,0 +1,16 @@
+Django>=5.0,<5.2
+Pillow>=10.0          # image handling (profile pics, company logos)
+python-decouple>=3.8  # clean env-based settings
+
+# --- Added in later modules (uncomment as needed) ---
+# mysqlclient>=2.2       # Module: MySQL production DB
+pdfplumber>=0.10        # Module 10: Resume Analyzer
+PyPDF2>=3.0             # Module 10: Resume Analyzer
+spacy>=3.7              # Module 10/12: NLP (run: python -m spacy download en_core_web_sm)
+channels>=4.0            # Module 14: Real-time Chat (WebSocket support)
+daphne>=4.1              # Module 14: ASGI server (makes `runserver` handle WebSockets)
+# channels-redis>=4.2    # Module 14: production channel layer (multi-worker deployments)
+reportlab>=4.0           # Module 18: Resume Builder
+# channels>=4.0          # Module 14: Real-time Chat
+# channels-redis>=4.2    # Module 14: Chat channel layer
+# scikit-learn>=1.4      # Module 11/12: Recommendation / Match Score
